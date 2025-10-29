@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Private Alarm Signal — Zama FHEVM</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans p-6">
+<main class="max-w-5xl mx-auto space-y-6">
+  <!-- Header -->
+  <header class="flex items-center gap-4 mb-6">
+    <h1 class="text-2xl font-bold">Private <span class="text-cyan-500">Alarm</span> Signal</h1>
+    <div id="netBadge" class="px-3 py-1 text-sm border rounded-full text-gray-600 bg-white">Network: —</div>
+    <div id="ctrBadge" class="px-3 py-1 text-sm border rounded-full text-gray-600 bg-white">Contract: —</div>
+    <button id="connectBtn" class="ml-auto bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700">Connect Wallet</button>
+  </header>
+
+  <!-- Admin Section -->
+  <section class="bg-white shadow p-6 rounded-xl border space-y-4">
+    <h2 class="text-lg font-semibold">Program Configuration</h2>
+    <div>
+      <label class="text-sm font-medium text-gray-600">Program (string → programId = keccak256)</label>
+      <input id="progStr" class="w-full mt-1 border p-2 rounded-md" placeholder="alarm-zone-a" />
+    </div>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">New Owner</label>
+        <input id="ownerAddr" class="w-full mt-1 border p-2 rounded-md" placeholder="0x..." />
+      </div>
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">Min Score (×100) 0–10000</label>
+        <input id="minScore" type="number" min="1" max="10000" value="700" class="w-full mt-1 border p-2 rounded-md" />
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-4 items-center">
+      <button id="setOwnerBtn" class="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700">Set Program Owner</button>
+      <button id="setThrBtn" class="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700">Set Threshold</button>
+      <div id="admStatus" class="text-sm text-gray-500"></div>
+    </div>
+  </section>
+
+  <!-- Signal Submission -->
+  <section class="bg-white shadow p-6 rounded-xl border space-y-4">
+    <h2 class="text-lg font-semibold">Submit Alarm Signal</h2>
+    <div>
+      <label class="text-sm font-medium text-gray-600">Program</label>
+      <input id="progStr2" class="w-full mt-1 border p-2 rounded-md" placeholder="alarm-zone-a" />
+    </div>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">Score (×100)</label>
+        <input id="score" type="number" min="0" max="10000" value="650" class="w-full mt-1 border p-2 rounded-md" />
+      </div>
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">Panic (0/1)</label>
+        <select id="panic" class="w-full mt-1 border p-2 rounded-md">
+          <option value="0">0 — Normal</option>
+          <option value="1">1 — Panic</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-4 items-center">
+      <button id="submitBtn" class="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700">Submit Signal</button>
+      <div id="sendStatus" class="text-sm text-gray-500"></div>
+    </div>
+    <div id="sendTx" class="text-sm text-gray-500"></div>
+    <div class="flex gap-4">
+      <div class="flex-1">
+        <label class="text-sm font-medium text-gray-600">Signal ID</label>
+        <pre id="sigIdBox" class="border p-2 rounded-md bg-gray-50">—</pre>
+      </div>
+      <div class="flex-[2]">
+        <label class="text-sm font-medium text-gray-600">Handle (alarm)</label>
+        <pre id="handleBox" class="border p-2 rounded-md bg-gray-50">—</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Decrypt Result -->
+  <section class="bg-white shadow p-6 rounded-xl border space-y-4">
+    <h2 class="text-lg font-semibold">Decrypt Alarm Result</h2>
+    <div>
+      <label class="text-sm font-medium text-gray-600">Program</label>
+      <input id="progStr3" class="w-full mt-1 border p-2 rounded-md" placeholder="alarm-zone-a" />
+    </div>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">Signal ID</label>
+        <input id="sigId" type="number" min="0" step="1" class="w-full mt-1 border p-2 rounded-md" />
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-4 items-center">
+      <button id="getHandleBtn" class="bg-teal-600 text-white px-4 py-2 rounded-full hover:bg-teal-700">Get Result Handle</button>
+      <button id="publicDecBtn" class="bg-teal-600 text-white px-4 py-2 rounded-full hover:bg-teal-700">Public Decrypt</button>
+      <div id="decStatus" class="text-sm text-gray-500"></div>
+    </div>
+    <div>
+      <label class="text-sm font-medium text-gray-600">Decryption Result</label>
+      <div id="outBox" class="text-center font-semibold border p-3 rounded-md bg-gray-50">—</div>
+    </div>
+  </section>
+
+  <!-- Grant Access -->
+  <section class="bg-white shadow p-6 rounded-xl border space-y-4">
+    <h2 class="text-lg font-semibold">Grant Private Access (Optional)</h2>
+    <div>
+      <label class="text-sm font-medium text-gray-600">Program</label>
+      <input id="progStr4" class="w-full mt-1 border p-2 rounded-md" placeholder="alarm-zone-a" />
+    </div>
+    <div class="flex flex-wrap gap-4">
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">Signal ID</label>
+        <input id="sigId2" type="number" min="0" step="1" class="w-full mt-1 border p-2 rounded-md" />
+      </div>
+      <div class="flex-1 min-w-[220px]">
+        <label class="text-sm font-medium text-gray-600">Recipient Address</label>
+        <input id="toAddr" placeholder="0x..." class="w-full mt-1 border p-2 rounded-md" />
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-4 items-center">
+      <button id="grantBtn" class="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700">Grant Access</button>
+      <div id="grantStatus" class="text-sm text-gray-500"></div>
+    </div>
+  </section>
+
+  <footer class="text-center text-sm text-gray-500">Built with Zama FHEVM • Private Alarm</footer>
+</main>
+<script type="module">
+  import { BrowserProvider, Contract, getAddress, keccak256, toUtf8Bytes } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+  import * as ZAMA_SDK from "https://cdn.zama.ai/relayer-sdk-js/0.2.0/relayer-sdk-js.js"; // v0.2.x
+
+  // ===== CONFIG =====
+  const CONFIG = {
+    NETWORK_NAME: "Sepolia",
+    CHAIN_ID_HEX: "0xaa36a7",
+    RELAYER_URL: "https://relayer.testnet.zama.cloud",
+    CONTRACT_ADDRESS: "0xbE1B31f9E8A9b7D84D44667352Fa9483b414f645" // <= замените на адрес деплоя
+  };
+
+  // ===== ABI =====
+  const ABI = [
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"},{"internalType":"address","name":"newOwner","type":"address"}],"name":"setProgramOwner","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"},{"internalType":"uint16","name":"minScore","type":"uint16"}],"name":"setThreshold","outputs":[],"stateMutability":"nonpayable","type":"function"},
+
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"},{"internalType":"externalEuint16","name":"extScore","type":"bytes32"},{"internalType":"externalEuint8","name":"extPanic","type":"bytes32"},{"internalType":"bytes","name":"attestation","type":"bytes"}],"name":"submitSignal","outputs":[{"internalType":"uint256","name":"id","type":"uint256"}],"stateMutability":"nonpayable","type":"function"},
+
+    {"anonymous":false,"inputs":[
+        {"indexed":true,"internalType":"bytes32","name":"programId","type":"bytes32"},
+        {"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},
+        {"indexed":false,"internalType":"bytes32","name":"alarmHandle","type":"bytes32"}
+      ],"name":"SignalSubmitted","type":"event"},
+
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"},{"internalType":"uint256","name":"id","type":"uint256"},{"internalType":"address","name":"to","type":"address"}],"name":"grantResultAccess","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"anonymous":false,"inputs":[
+        {"indexed":true,"internalType":"bytes32","name":"programId","type":"bytes32"},
+        {"indexed":true,"internalType":"uint256","name":"id","type":"uint256"},
+        {"indexed":true,"internalType":"address","name":"to","type":"address"}
+      ],"name":"AccessGranted","type":"event"},
+
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"},{"internalType":"uint256","name":"id","type":"uint256"}],"name":"makeResultPublic","outputs":[],"stateMutability":"nonpayable","type":"function"},
+    {"anonymous":false,"inputs":[
+        {"indexed":true,"internalType":"bytes32","name":"programId","type":"bytes32"},
+        {"indexed":true,"internalType":"uint256","name":"id","type":"uint256"}
+      ],"name":"ResultMadePublic","type":"event"},
+
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"},{"internalType":"uint256","name":"id","type":"uint256"}],"name":"resultHandle","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"}],"name":"programOwner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+    {"inputs":[{"internalType":"bytes32","name":"programId","type":"bytes32"}],"name":"threshold","outputs":[{"internalType":"uint16","name":"","type":"uint16"}],"stateMutability":"view","type":"function"}
+  ];
+
+  // ===== Helpers =====
+  const $ = s => document.querySelector(s);
+  const toHex = u8 => '0x' + Array.from(u8, b => b.toString(16).padStart(2,'0')).join('');
+  const short = a => a ? a.slice(0,6) + '…' + a.slice(-4) : '—';
+  const toProgramId = (s) => keccak256(toUtf8Bytes(String(s||'default')));
+
+  // UI refs
+  const netBadge=$('#netBadge'), ctrBadge=$('#ctrBadge'), connectBtn=$('#connectBtn');
+
+  const progStr=$('#progStr'), ownerAddr=$('#ownerAddr'), minScore=$('#minScore'), setOwnerBtn=$('#setOwnerBtn'), setThrBtn=$('#setThrBtn'), admStatus=$('#admStatus');
+
+  const progStr2=$('#progStr2'), score=$('#score'), panic=$('#panic'), submitBtn=$('#submitBtn'), sendStatus=$('#sendStatus'), sendTx=$('#sendTx'), sigIdBox=$('#sigIdBox'), handleBox=$('#handleBox');
+
+  const progStr3=$('#progStr3'), sigId=$('#sigId'), getHandleBtn=$('#getHandleBtn'), publicDecBtn=$('#publicDecBtn'), decStatus=$('#decStatus'), outBox=$('#outBox');
+
+  const progStr4=$('#progStr4'), sigId2=$('#sigId2'), toAddr=$('#toAddr'), grantBtn=$('#grantBtn'), grantStatus=$('#grantStatus');
+
+  // State
+  let provider, signer, address, contract, relayer;
+
+  netBadge.textContent = `Network: ${CONFIG.NETWORK_NAME}`;
+  ctrBadge.textContent = `Contract: ${short(CONFIG.CONTRACT_ADDRESS)}`;
+
+  async function initRelayer(){
+    if (relayer) return relayer;
+    await ZAMA_SDK.initSDK();
+    const { createInstance, SepoliaConfig } = ZAMA_SDK;
+    relayer = await createInstance({ ...SepoliaConfig, relayerUrl: CONFIG.RELAYER_URL, network: window.ethereum, debug: true });
+    return relayer;
+  }
+
+  async function connect(){
+    if(!window.ethereum) throw new Error('Установите MetaMask');
+    provider = new BrowserProvider(window.ethereum);
+    await provider.send('eth_requestAccounts', []);
+    const net = await provider.getNetwork();
+    if (net.chainId !== 11155111n) {
+      try { await provider.send('wallet_switchEthereumChain', [{ chainId: CONFIG.CHAIN_ID_HEX }]); } catch {}
+    }
+    signer = await provider.getSigner();
+    address = await signer.getAddress();
+    contract = new Contract(getAddress(CONFIG.CONTRACT_ADDRESS), ABI, signer);
+    connectBtn.textContent = short(address);
+    await initRelayer();
+  }
+  connectBtn.addEventListener('click', async ()=>{ try{ await connect(); } catch(e){ alert(e.message||e); } });
+
+  // Admin
+  setOwnerBtn.addEventListener('click', async ()=>{
+    try{
+      if(!contract) await connect();
+      const pid = toProgramId(progStr.value);
+      const newOwner = getAddress(ownerAddr.value.trim());
+      admStatus.textContent='Submitting…';
+      const tx = await contract.setProgramOwner(pid, newOwner);
+      await tx.wait();
+      admStatus.textContent='Owner set';
+    }catch(e){ console.error(e); admStatus.textContent='Ошибка: '+(e.reason||e.message||String(e)); }
+  });
+
+  setThrBtn.addEventListener('click', async ()=>{
+    try{
+      if(!contract) await connect();
+      const pid = toProgramId(progStr.value);
+      const thr = Math.max(1, Math.min(10000, parseInt(minScore.value||'0')));
+      admStatus.textContent='Submitting…';
+      const tx = await contract.setThreshold(pid, thr);
+      await tx.wait();
+      admStatus.textContent='Threshold set';
+    }catch(e){ console.error(e); admStatus.textContent='Ошибка: '+(e.reason||e.message||String(e)); }
+  });
+
+  // Submit
+  submitBtn.addEventListener('click', async ()=>{
+    try{
+      if(!contract) await connect();
+      const pid = toProgramId(progStr2.value);
+      const sc  = Math.max(0, Math.min(10000, parseInt(score.value||'0')));
+      const pn  = panic.value === '1' ? 1 : 0;
+
+      sendStatus.textContent='Encrypting…';
+      const r = await initRelayer();
+      const enc = r.createEncryptedInput(getAddress(CONFIG.CONTRACT_ADDRESS), getAddress(address));
+      if (enc.add16) enc.add16(BigInt(sc)); else if (enc.addUint16) enc.addUint16(BigInt(sc)); else throw new Error('SDK without add16/addUint16');
+      if (enc.add8)  enc.add8(BigInt(pn)); else if (enc.addUint8)  enc.addUint8(BigInt(pn)); else throw new Error('SDK without add8/addUint8');
+      const { handles, inputProof } = await enc.encrypt();
+      const hScore = typeof handles[0]==='string'?handles[0]:toHex(handles[0]);
+      const hPanic = typeof handles[1]==='string'?handles[1]:toHex(handles[1]);
+      const att    = typeof inputProof==='string'?(inputProof.startsWith('0x')?inputProof:('0x'+inputProof)):toHex(inputProof);
+
+      sendStatus.textContent='Sending tx…';
+      const tx = await contract.submitSignal(pid, hScore, hPanic, att);
+      sendTx.textContent='TX: '+tx.hash;
+      const rcpt = await tx.wait();
+      const ev = rcpt.logs.map(l=>{ try{return contract.interface.parseLog(l);}catch{return null;} }).find(x=>x && x.name==='SignalSubmitted');
+      if (!ev) throw new Error('SignalSubmitted not found');
+      const idStr = ev.args.id?.toString?.() ?? ev.args[1].toString();
+      const handle = String(ev.args.alarmHandle ?? ev.args[2]);
+      sigIdBox.textContent = idStr;
+      handleBox.textContent = handle;
+
+      // авто-подстановка
+      document.querySelector('#progStr3').value = progStr2.value;
+      document.querySelector('#sigId').value = idStr;
+      document.querySelector('#progStr4').value = progStr2.value;
+      document.querySelector('#sigId2').value = idStr;
+
+      sendStatus.textContent='Done';
+    }catch(e){ console.error(e); sendStatus.textContent='Ошибка: '+(e.reason||e.message||String(e)); }
+  });
+
+  // Get handle
+  getHandleBtn.addEventListener('click', async ()=>{
+    try{
+      if(!contract) await connect();
+      const pid = toProgramId(progStr3.value);
+      const id  = BigInt(sigId.value||'0');
+      decStatus.textContent='Fetching…';
+      const h = await contract.resultHandle(pid, id);
+      handleBox.textContent = String(h);
+      decStatus.textContent='OK';
+    }catch(e){ console.error(e); decStatus.textContent='Ошибка: '+(e.reason||e.message||String(e)); }
+  });
+
+  // Public decrypt (SDK v0.2.x — массив строк!)
+  publicDecBtn.addEventListener('click', async ()=>{
+    try{
+      const h = handleBox.textContent.trim();
+      if (!h || h==='—') throw new Error('Сначала получите handle');
+      decStatus.textContent='publicDecrypt…';
+      const r = await initRelayer();
+      const values = await r.publicDecrypt([ h ]); // << ключевой момент
+      const key = values[h] !== undefined ? h : Object.keys(values).find(k => k.toLowerCase()===h.toLowerCase());
+      if (!key) throw new Error('Handle not found in relayer response');
+      const v = Number(values[key]);
+      outBox.textContent = (v===1) ? '🚨 ALARM' : (v===0) ? '✅ Calm' : String(values[key]);
+      decStatus.textContent='Done';
+    }catch(e){ console.error(e); decStatus.textContent='Ошибка: '+(e.reason||e.message||String(e)); }
+  });
+
+  // Grant private access (optional)
+  grantBtn.addEventListener('click', async ()=>{
+    try{
+      if(!contract) await connect();
+      const pid = toProgramId(progStr4.value);
+      const id  = BigInt(sigId2.value||'0');
+      const to  = getAddress(toAddr.value.trim());
+      grantStatus.textContent='Submitting…';
+      const tx = await contract.grantResultAccess(pid, id, to);
+      await tx.wait();
+      grantStatus.textContent='Access granted';
+    }catch(e){ console.error(e); grantStatus.textContent='Ошибка: '+(e.reason||e.message||String(e)); }
+  });
+</script>
+</body>
+</html>
